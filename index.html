@@ -7,7 +7,7 @@
   <title>To Do List</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body onload="loadAndRenderTodos()">
   <div class="container">
     <div class="box">
       <h2>To Do List</h2>
@@ -19,27 +19,99 @@
     let inputBx = document.querySelector('#inputBx');
     let list = document.querySelector('#list');
 
-    inputBx.addEventListener("keyup", function(event){
-      if (event.key == "Enter") {
-        addItem(this.value)
-        this.value= ""
-      }
-    })
-
-    let addItem = (inputBx) => {
-      let listItem = document.createElement("li");
-      listItem.innerHTML = `${inputBx}<i></i>`;
-
-        listItem.addEventListener("click", function(){
-          this.classList.toggle('done');
-        });
-
-        listItem.querySelector("i").addEventListener("click", function() {
-          listItem.remove();
-        })
-
-        list.appendChild(listItem);
+    let todos = [];
+    const saveTodos = () => {
+      localStorage.setItem('myTodoList', JSON.stringify(todos));
     }
+
+    const loadAndRenderTodos = () => {
+      const savedTodos = localStorage.getItem('myTodoList');
+      if (savedTodos) {
+        todos = JSON.parse(savedTodos);
+      }
+      renderTodos();
+    }
+
+    const renderTodos = () => {
+      list.innerHTML = '';
+
+
+    todos.forEach((task, index) => {
+      let listItem = document.createElement("li");
+
+      listItem.innerHTML = `
+      <span>${task.text}</span>
+      <i></i>
+      `;
+
+      if (task.completed) {
+        listItem.classList.add('done');
+      }
+
+      listItem.addEventListener("click", () => toggleDone(index));
+      listItem.querySelector("i").addEventListener("click", (e) => {
+        e.stopPropagation();
+        deleteItem(index);
+      });
+
+      list.appendChild(listItem);
+    });
+  }
+
+
+    const addItem = (text) => {
+      if (text.trim() === '') return;
+
+      const newTask = {
+        text: text,
+        completed: false,
+      };
+
+      todos.push(newTask);
+
+      renderTodos();
+      saveTodos();
+    }
+
+    const toggleDone = (index) => {
+      todos[index].completed = !todos[index].completed;
+      renderTodos();
+      saveTodos();
+    }
+
+    const deleteItem = (index) => {
+      todos.splice(index, 1);
+      renderTodos();
+      saveTodos();
+    }
+
+    inputBx.addEventListener("keyup", function(event) {
+      if (event.key === "Enter") {
+        addItem(this.value);
+        this.value= "";
+      }
+    });
+
+  
+
+    // let addItem = (inputBx) => {
+    //   let listItem = document.createElement("li");
+    //   listItem.innerHTML = `${inputBx}<i></i>`;
+
+    //     listItem.addEventListener("click", function(){
+    //       this.classList.toggle('done');
+    //     });
+
+
+        
+    //     listItem.querySelector("i").addEventListener("click", function() {
+    //       listItem.remove();
+    //     })
+
+    //     list.appendChild(listItem);
+    //     localStorage.setItem('#list', JSON.stringify('#list'));      
+    // }
+  
   </script>
 </body>
 </html>

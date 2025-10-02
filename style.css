@@ -13,6 +13,11 @@ body {
   min-height: 100vh;
   background: #2f363e;
 }
+.container {
+  padding: 30px;
+  width: 90%;
+  max-width: 500px;
+}
 .box {
   position: relative;
   width: 450px;
@@ -127,3 +132,4 @@ h2 {
 ::-webkit-scrollbar-thumb {
   background: #fff;
 }
+
